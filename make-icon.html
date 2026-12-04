@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>生成图标</title></head>
+<body style="background:#111;color:#fff;font-family:sans-serif;padding:40px">
+  <h2>点下面按钮下载图标</h2>
+  <button id="b192">下载 192×192</button>
+  <button id="b512">下载 512×512</button>
+
+  <script>
+    function draw(size) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+
+      // 渐变背景
+      const g = ctx.createLinearGradient(0, 0, size, size);
+      g.addColorStop(0, '#7c6cff');
+      g.addColorStop(1, '#22d3ee');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+
+      // 白色圆角矩形
+      const pad = size * 0.18;
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, size - pad*2, size - pad*2, size*0.12);
+      ctx.fill();
+
+      // 文字 GIF
+      ctx.fillStyle = '#08101c';
+      ctx.font = `900 ${size * 0.30}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('GIF', size/2, size/2 - size*0.04);
+
+      // 底部小字
+      ctx.fillStyle = 'rgba(8,16,28,0.7)';
+      ctx.font = `600 ${size * 0.09}px system-ui, sans-serif`;
+      ctx.fillText('视频转', size/2, size/2 + size*0.22);
+
+      return c;
+    }
+
+    document.getElementById('b192').onclick = () => {
+      draw(192).toBlob(b => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'icon-192.png';
+        a.click();
+      });
+    };
+    document.getElementById('b512').onclick = () => {
+      draw(512).toBlob(b => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'icon-512.png';
+        a.click();
+      });
+    };
+  </script>
+</body>
+</html>
