@@ -1,5 +1,5 @@
 // 改版本号 = 强制用户更新缓存
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = 'video2gif-' + CACHE_VERSION;
 
 // 首次安装时缓存这些文件
