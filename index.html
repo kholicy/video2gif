@@ -4,9 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>视频转 GIF — 本地转换</title>
-
 <link rel="manifest" href="./manifest.webmanifest" />
-<meta name="theme-color" content="#7c6cff">
+<meta name="theme-color" content="#7c6cff" />
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -16,6 +15,7 @@
     color: #e7ecf5;
     font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
     background-image:
       radial-gradient(900px 520px at 8% -8%, rgba(124,108,255,.25), transparent 62%),
       radial-gradient(760px 460px at 96% 4%, rgba(34,211,238,.16), transparent 58%);
@@ -89,11 +89,7 @@
   .preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
   .meta { color: #8b96ab; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
-  /* 黑边处理 */
-  .crop-panel {
-    margin-top: 16px; padding-top: 16px;
-    border-top: 1px dashed rgba(255,255,255,.1);
-  }
+  .crop-panel { margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,.1); }
   .crop-title {
     margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: #cfd7e6;
     display: flex; align-items: center; gap: 8px;
@@ -113,9 +109,44 @@
   .crop-actions .btn { margin: 0; flex: 1 1 140px; }
 
   .field { margin-bottom: 16px; }
-  .field-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .field-head label { font-size: 13.5px; color: #b9c3d6; }
-  .val { font-size: 13px; color: #35e0f0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .val-input-wrap {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    padding: 0 8px 0 0;
+    transition: .15s;
+  }
+  .val-input-wrap:focus-within {
+    border-color: #7c6cff;
+    background: rgba(124,108,255,.12);
+    box-shadow: 0 0 0 3px rgba(124,108,255,.12);
+  }
+  .val-input {
+    width: 58px; height: 32px;
+    text-align: right;
+    font: inherit; font-size: 16px;
+    color: #35e0f0; font-weight: 600;
+    background: transparent;
+    border: none; outline: none;
+    padding: 0 4px 0 8px;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .val-input::-webkit-outer-spin-button,
+  .val-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .val-input:disabled { opacity: .5; cursor: not-allowed; }
+  .val-unit { color: #66718a; font-size: 12px; font-weight: 500; pointer-events: none; user-select: none; }
+  @media (min-width: 881px) {
+    .val-input { font-size: 13.5px; height: 28px; width: 54px; }
+  }
 
   input[type=range] {
     -webkit-appearance: none; appearance: none;
@@ -142,14 +173,68 @@
   }
   .check input { accent-color: #7c6cff; width: 16px; height: 16px; cursor: pointer; }
 
+  /* 高级选项 */
+  .advanced {
+    margin: 4px 0 16px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    background: rgba(255,255,255,.02);
+  }
+  .advanced summary {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #9aa5b8;
+    user-select: none;
+    list-style: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .advanced summary::-webkit-details-marker { display: none; }
+  .advanced summary::before {
+    content: '▸';
+    font-size: 10px;
+    transition: transform .2s;
+    display: inline-block;
+  }
+  .advanced[open] summary::before { transform: rotate(90deg); }
+  .advanced-body { padding: 0 12px 12px; }
+  .advanced-label { display: block; font-size: 12.5px; color: #8b96ab; margin-bottom: 6px; }
+  .advanced-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.05);
+    color: #e7ecf5;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .advanced-select:focus { border-color: #7c6cff; }
+  .advanced-select:disabled { opacity: .5; cursor: not-allowed; }
+  .advanced-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #ffc15e;
+    line-height: 1.6;
+  }
+
+  /* 综合建议区 */
   .estimate {
     font-size: 12.5px; color: #8b96ab; background: rgba(255,255,255,.04);
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.65;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; line-height: 1.65;
   }
-  .estimate b { color: #cfd7e6; }
-  .estimate.warn { color: #ffb4a2; background: rgba(255,120,90,.1); }
+  .estimate-row { margin-bottom: 4px; }
+  .estimate-row:last-child { margin-bottom: 0; }
+  .estimate-row b { color: #cfd7e6; }
+  .estimate-tip {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,.06);
+    color: #8b96ab;
+  }
+  .estimate-tip.warn { color: #ffb4a2; }
   .estimate .mode-tag {
-    display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 5px;
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
     font-size: 11px; font-weight: 700; vertical-align: 1px;
   }
   .mode-playback { background: rgba(34,211,238,.16); color: #35e0f0; }
@@ -221,7 +306,6 @@
   </header>
 
   <main class="layout">
-    <!-- 1. 选择视频 + 黑边处理 -->
     <section class="panel">
       <h2 class="panel-title">
         <span class="step">1</span> 选择视频
@@ -250,7 +334,6 @@
         </div>
       </div>
 
-      <!-- 黑边处理模块 -->
       <div id="cropPanel" class="crop-panel hidden">
         <h3 class="crop-title">
           🖼️ 黑边处理
@@ -284,7 +367,6 @@
       </div>
     </section>
 
-    <!-- 2. 参数 -->
     <section class="panel">
       <h2 class="panel-title">
         <span class="step">2</span> 设置参数
@@ -294,40 +376,84 @@
         <ul>
           <li><b>开始时间</b>：从视频的第几秒开始截取。</li>
           <li><b>截取时长</b>：要截取多长（最多 10 秒）。越长越占地方。</li>
-          <li><b>帧率</b>：每秒截多少帧。越高越流畅，文件也越大。一般 <span class="tip">10–15</span> 够用。</li>
-          <li><b>宽度</b>：输出 GIF 的宽度。越大越清晰，文件也越大。</li>
+          <li><b>帧率</b>：每秒截多少帧。越高越流畅，文件也越大。一般 <span class="tip">10–12</span> 够用。</li>
+          <li><b>宽度</b>：输出 GIF 的宽度。推荐 <span class="tip">360–640px</span>，太小会糊，太大文件会变很大。</li>
           <li><b>颜色数量</b>：GIF 最多 256 色。数值越大颜色越丰富，文件也越大。</li>
           <li><b>无限循环</b>：勾选后 GIF 会反复播放，不勾只播一次。</li>
-          <li>参数下方会显示本次使用的模式：<b>实时采样</b>更稳，<b>快速跳帧</b>更快。</li>
+          <li>数值框可以直接用键盘输入，输入完按回车或点空白处生效。</li>
+          <li>高级选项里可以手动指定生成模式，普通使用保持“自动”即可。</li>
         </ul>
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="start">开始时间</label><span id="startVal" class="val">0.0s</span></div>
+        <div class="field-head">
+          <label for="start">开始时间</label>
+          <div class="val-input-wrap">
+            <input id="startVal" class="val-input" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="0.0" />
+            <span class="val-unit">s</span>
+          </div>
+        </div>
         <input type="range" id="start" min="0" max="10" step="0.1" value="0" />
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="duration">截取时长</label><span id="durVal" class="val">3.0s</span></div>
+        <div class="field-head">
+          <label for="duration">截取时长</label>
+          <div class="val-input-wrap">
+            <input id="durVal" class="val-input" type="number" inputmode="decimal" min="0.1" max="10" step="0.1" value="3.0" />
+            <span class="val-unit">s</span>
+          </div>
+        </div>
         <input type="range" id="duration" min="0.1" max="10" step="0.1" value="3" />
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="fps">帧率</label><span id="fpsVal" class="val">12 fps</span></div>
+        <div class="field-head">
+          <label for="fps">帧率</label>
+          <div class="val-input-wrap">
+            <input id="fpsVal" class="val-input" type="number" inputmode="numeric" min="4" max="30" step="1" value="12" />
+            <span class="val-unit">fps</span>
+          </div>
+        </div>
         <input type="range" id="fps" min="4" max="30" step="1" value="12" />
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="width">宽度</label><span id="widthVal" class="val">480 px</span></div>
-        <input type="range" id="width" min="120" max="800" step="20" value="480" />
+        <div class="field-head">
+          <label for="width">宽度</label>
+          <div class="val-input-wrap">
+            <input id="widthVal" class="val-input" type="number" inputmode="numeric" min="120" max="800" step="1" value="480" />
+            <span class="val-unit">px</span>
+          </div>
+        </div>
+        <input type="range" id="width" min="120" max="800" step="1" value="480" />
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="colors">颜色数量</label><span id="colorsVal" class="val">128</span></div>
-        <input type="range" id="colors" min="16" max="256" step="16" value="128" />
+        <div class="field-head">
+          <label for="colors">颜色数量</label>
+          <div class="val-input-wrap">
+            <input id="colorsVal" class="val-input" type="number" inputmode="numeric" min="16" max="256" step="1" value="128" />
+            <span class="val-unit">色</span>
+          </div>
+        </div>
+        <input type="range" id="colors" min="16" max="256" step="1" value="128" />
       </div>
 
       <label class="check"><input type="checkbox" id="loop" checked /> 无限循环播放</label>
+
+      <details class="advanced">
+        <summary>高级选项</summary>
+        <div class="advanced-body">
+          <label class="advanced-label" for="modeSelect">生成模式</label>
+          <select id="modeSelect" class="advanced-select">
+            <option value="auto">自动（推荐）</option>
+            <option value="playback">强制实时采样（更稳，但耗时约等于视频时长）</option>
+            <option value="seek">强制快速跳帧（更快，但个别视频可能卡帧）</option>
+          </select>
+          <div id="modeHint" class="advanced-hint hidden"></div>
+        </div>
+      </details>
 
       <div id="estimate" class="estimate">请先选择一个视频</div>
 
@@ -341,7 +467,6 @@
     </section>
   </main>
 
-  <!-- 3. 结果 -->
   <section id="resultPanel" class="panel result hidden">
     <h2 class="panel-title">
       <span class="step">3</span> 预览与下载
@@ -406,6 +531,9 @@ const fpsVal    = $('fpsVal');
 const widthVal  = $('widthVal');
 const colorsVal = $('colorsVal');
 
+const modeSelectEl = $('modeSelect');
+const modeHintEl   = $('modeHint');
+
 const estimateEl   = $('estimate');
 const generateBtn  = $('generate');
 const cancelBtn    = $('cancel');
@@ -424,6 +552,9 @@ const gifNoticeEl   = $('gifNotice');
 const downloadEl    = $('download');
 
 const MAX_FRAMES = 600;
+const REC_WIDTH_MIN = 360;
+const REC_WIDTH_MAX = 640;
+
 let videoMeta = { w: 0, h: 0, duration: 0 };
 let currentFile = null;
 let objectURL = null;
@@ -434,8 +565,10 @@ let cropRect = null;
 let busy = false;
 let cropBusy = false;
 let cancelRequested = false;
-let gifLib = null;
 let loadToken = 0;
+
+let gifWorker = null;
+let activeCancelReject = null;
 
 function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
 
@@ -459,7 +592,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
 }
 
-/* 教程展开/折叠 */
 document.querySelectorAll('.help-toggle').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -468,22 +600,113 @@ document.querySelectorAll('.help-toggle').forEach(btn => {
   });
 });
 
-/* ---------- GIF 编码库 ---------- */
-async function loadGifLib() {
-  if (gifLib && gifLib.GIFEncoder) return gifLib;
-  const urls = [
-    './lib/gifenc.esm.js',
-    'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm',
-    'https://esm.sh/gifenc@1.0.3',
-    'https://unpkg.com/gifenc@1.0.3/dist/gifenc.esm.js'
-  ];
-  for (const url of urls) {
-    try {
-      const mod = await import(url);
-      if (mod && mod.GIFEncoder) { gifLib = mod; return mod; }
-    } catch (e) {}
+/* =========================================================
+   Worker：GIF 编码在独立线程，gifenc 按需加载
+   ========================================================= */
+function gifWorkerMain() {
+  let lib = null;
+  let enc = null;
+  let config = null;
+  const queue = [];
+  let processing = false;
+  let pendingFinish = false;
+  let libUrls = [];
+  let initPromise = null;
+
+  async function loadLib() {
+    for (const url of libUrls) {
+      try {
+        const mod = await import(url);
+        if (mod && mod.GIFEncoder) { lib = mod; return true; }
+      } catch (e) {}
+    }
+    return false;
   }
-  throw new Error('GIF 编码库加载失败，请检查网络连接后重试');
+
+  function processQueue() {
+    if (processing) return;
+    processing = true;
+    while (queue.length > 0) {
+      const item = queue.shift();
+      try {
+        const palette = lib.quantize(item.data, config.colorCount, { format: 'rgb565' });
+        const idx = lib.applyPalette(item.data, palette, 'rgb565');
+        enc.writeFrame(idx, config.outW, config.outH, {
+          palette,
+          delay: config.delays[item.index] * 10,
+          repeat: config.repeat
+        });
+        self.postMessage({ type: 'frame-done', index: item.index });
+      } catch (err) {
+        self.postMessage({ type: 'error', message: err.message || String(err) });
+      }
+    }
+    processing = false;
+    if (pendingFinish) { pendingFinish = false; doFinish(); }
+  }
+
+  function doFinish() {
+    try {
+      enc.finish();
+      const bytes = enc.bytes();
+      self.postMessage({ type: 'done', bytes: bytes.buffer }, [bytes.buffer]);
+    } catch (err) {
+      self.postMessage({ type: 'error', message: err.message || String(err) });
+    }
+  }
+
+  function finishAfterQueue() {
+    if (processing || queue.length > 0) { pendingFinish = true; return; }
+    doFinish();
+  }
+
+  self.onmessage = function (e) {
+    const msg = e.data;
+    if (msg.type === 'init') {
+      libUrls = msg.libUrls;
+      initPromise = (async function () {
+        const ok = await loadLib();
+        if (!ok) {
+          self.postMessage({ type: 'error', message: 'GIF 编码库加载失败，请检查网络或 lib/gifenc.esm.js 是否存在' });
+          return;
+        }
+        enc = lib.GIFEncoder();
+        config = {
+          total: msg.total, outW: msg.outW, outH: msg.outH,
+          colorCount: msg.colorCount, delays: msg.delays, repeat: msg.repeat
+        };
+        self.postMessage({ type: 'ready' });
+      })();
+    } else if (msg.type === 'frame') {
+      if (!initPromise) return;
+      initPromise.then(function () {
+        queue.push({ data: msg.data, index: msg.index });
+        if (!processing) processQueue();
+      }).catch(function () {});
+    } else if (msg.type === 'finish') {
+      if (!initPromise) return;
+      initPromise.then(function () {
+        finishAfterQueue();
+      }).catch(function () {});
+    }
+  };
+}
+
+const GIF_WORKER_CODE = `(${gifWorkerMain.toString()})();`;
+
+function createGifWorker() {
+  const blob = new Blob([GIF_WORKER_CODE], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  const w = new Worker(url, { type: 'module' });
+  URL.revokeObjectURL(url);
+  return w;
+}
+
+function disposeWorker() {
+  if (gifWorker) {
+    try { gifWorker.terminate(); } catch (e) {}
+    gifWorker = null;
+  }
 }
 
 /* ---------- 延迟计算 ---------- */
@@ -605,6 +828,7 @@ async function handleFile(file) {
 
   const maxW = Math.max(120, Math.min(800, videoMeta.w));
   widthEl.max = maxW;
+  widthVal.max = maxW;
   widthEl.value = Math.min(480, maxW);
 
   startEl.value = 0;
@@ -612,6 +836,7 @@ async function handleFile(file) {
 
   clampTiming();
   updateLabels();
+  updateModeHint();
   updateEstimate();
 }
 
@@ -638,61 +863,175 @@ function clampTiming() {
   if (D <= 0) return;
   const maxStart = Math.max(0, D - 0.1);
   startEl.max = maxStart;
+  startVal.max = maxStart;
   const s = clamp(parseFloat(startEl.value) || 0, 0, maxStart);
   startEl.value = s;
   const maxDur = Math.max(0.1, Math.min(10, D - s));
   durEl.max = maxDur;
+  durVal.max = maxDur;
   const d = clamp(parseFloat(durEl.value) || 0.1, 0.1, maxDur);
   durEl.value = d;
 }
 
 function updateLabels() {
-  startVal.textContent  = (parseFloat(startEl.value) || 0).toFixed(1) + 's';
-  durVal.textContent    = (parseFloat(durEl.value) || 0).toFixed(1) + 's';
-  fpsVal.textContent    = fpsEl.value + ' fps';
-  widthVal.textContent  = widthEl.value + ' px';
-  colorsVal.textContent = colorsEl.value;
+  if (document.activeElement !== startVal)  startVal.value  = (parseFloat(startEl.value) || 0).toFixed(1);
+  if (document.activeElement !== durVal)    durVal.value    = (parseFloat(durEl.value) || 0).toFixed(1);
+  if (document.activeElement !== fpsVal)    fpsVal.value    = String(parseInt(fpsEl.value, 10));
+  if (document.activeElement !== widthVal)  widthVal.value  = String(parseInt(widthEl.value, 10));
+  if (document.activeElement !== colorsVal) colorsVal.value = String(parseInt(colorsEl.value, 10));
+}
+
+function updateModeHint() {
+  const choice = modeSelectEl.value;
+  const d = parseFloat(durEl.value) || 0;
+  modeHintEl.classList.add('hidden');
+  modeHintEl.textContent = '';
+  if (choice === 'auto' || !videoMeta.duration) return;
+
+  if (choice === 'playback' && d > 6) {
+    modeHintEl.textContent = `截取 ${d.toFixed(1)}s 较长，实时采样会实际播放这么久，请耐心等待。`;
+    modeHintEl.classList.remove('hidden');
+  } else if (choice === 'seek' && d <= 2) {
+    modeHintEl.textContent = `截取 ${d.toFixed(1)}s 很短，快速跳帧在个别视频上可能不够精确。`;
+    modeHintEl.classList.remove('hidden');
+  }
 }
 
 function updateEstimate() {
   if (!videoMeta.duration) {
-    estimateEl.textContent = '请先选择一个视频';
+    estimateEl.innerHTML = '请先选择一个视频';
     estimateEl.classList.remove('warn');
     generateBtn.disabled = true;
     return;
   }
+
   const d    = parseFloat(durEl.value) || 0;
   const fps  = parseInt(fpsEl.value, 10);
   const w    = parseInt(widthEl.value, 10);
   const h    = Math.max(2, Math.round(w * videoMeta.h / videoMeta.w));
   const frames = Math.max(1, Math.round(d * fps));
 
-  const exact = 100 % fps === 0;
-  const strat = chooseStrategy({ dur: d });
+  // 模式
+  const modeChoice = modeSelectEl.value;
+  let mode, modeLabel, modeReason = '';
+  if (modeChoice === 'auto') {
+    const strat = chooseStrategy({ dur: d });
+    mode = strat.mode;
+    modeLabel = mode === 'playback' ? '实时采样' : '快速跳帧';
+    modeReason = strat.reason;
+  } else {
+    mode = modeChoice;
+    modeLabel = (mode === 'playback' ? '实时采样' : '快速跳帧') + '（已手动指定）';
+  }
 
-  estimateEl.innerHTML =
-    `输出 <b>${w}×${h}</b> · <b>${frames}</b> 帧 · 时长 <b>${d.toFixed(1)}s</b>` +
-    (exact ? ' · 延迟精确' : ' · 延迟自动补偿') +
-    `<br>模式 <span class="mode-tag ${strat.mode === 'playback' ? 'mode-playback' : 'mode-seek'}">` +
-    `${strat.mode === 'playback' ? '实时采样' : '快速跳帧'}</span>` +
-    (strat.reason ? ` <span style="color:#8b96ab">· ${strat.reason}</span>` : '');
+  // 体积估算
+  const estMB = (w * h * frames * 0.5) / 1048576;
+  let sizeText;
+  if (estMB < 0.1) sizeText = '< 100 KB';
+  else if (estMB < 1) sizeText = `约 ${Math.round(estMB * 1024)} KB`;
+  else sizeText = `约 ${estMB.toFixed(1)} MB`;
+
+  // 宽度提示
+  const origW = videoMeta.w;
+  let widthTip = '';
+  let widthWarn = false;
+  if (w < REC_WIDTH_MIN) {
+    widthTip = `宽度 ${w}px 偏小，画面可能变糊；建议至少 ${REC_WIDTH_MIN}px。`;
+    widthWarn = true;
+  } else if (w <= REC_WIDTH_MAX) {
+    widthTip = `宽度 ${w}px 在推荐范围（${REC_WIDTH_MIN}–${REC_WIDTH_MAX}px）内，清晰度和体积比较均衡。`;
+  } else if (w <= origW) {
+    widthTip = `宽度 ${w}px 偏大，GIF 体积会明显变大、编码变慢；建议不超过 ${REC_WIDTH_MAX}px。`;
+    widthWarn = true;
+  } else {
+    widthTip = `宽度 ${w}px 超过原视频（${origW}px），画面只会被放大变糊，不会更清晰。`;
+    widthWarn = true;
+  }
+
+  // 短片段帧率提示
+  let fpsTip = '';
+  if (d < 3 && fps > 12) {
+    fpsTip = `短片段（${d.toFixed(1)}s）帧率 ${fps}fps 偏高，部分视频的 GIF 播放速度可能忽快忽慢，建议 10–12fps。`;
+  }
+
+  const exact = 100 % fps === 0;
+  let html = '';
+  html += `<div class="estimate-row">输出 <b>${w}×${h}</b> · <b>${frames}</b> 帧 · <b>${d.toFixed(1)}s</b> · 预计 <b>${sizeText}</b></div>`;
+  html += `<div class="estimate-row">模式 <span class="mode-tag ${mode === 'playback' ? 'mode-playback' : 'mode-seek'}">${modeLabel}</span>${modeReason ? ` <span style="color:#8b96ab">· ${modeReason}</span>` : ''}${exact ? ' · 延迟精确' : ' · 延迟自动补偿'}</div>`;
+  html += `<div class="estimate-tip${widthWarn ? ' warn' : ''}">${widthTip}</div>`;
+  if (fpsTip) html += `<div class="estimate-tip warn">${fpsTip}</div>`;
 
   const tooMany = frames > MAX_FRAMES;
   if (tooMany) {
-    estimateEl.classList.add('warn');
-    estimateEl.innerHTML += `<br>帧数过多（上限 ${MAX_FRAMES}），请减少时长或帧率`;
-  } else {
-    estimateEl.classList.remove('warn');
+    html += `<div class="estimate-tip warn">帧数过多（上限 ${MAX_FRAMES}），请减少时长或帧率。</div>`;
   }
+  estimateEl.innerHTML = html;
+
   generateBtn.disabled = busy || !currentFile || tooMany;
 }
 
-[startEl, durEl].forEach(el => el.addEventListener('input', () => {
-  clampTiming(); updateLabels(); updateEstimate();
-}));
-[fpsEl, widthEl, colorsEl].forEach(el => el.addEventListener('input', () => {
-  updateLabels(); updateEstimate();
-}));
+/* ---------- 滑块 ↔ 输入框双向绑定 ---------- */
+function bindPair(rangeEl, inputEl, decimals, onChange) {
+  const fmt = (v) => decimals > 0 ? Number(v).toFixed(decimals) : String(Math.round(Number(v)));
+  const min = () => parseFloat(rangeEl.min) || 0;
+  const max = () => parseFloat(rangeEl.max) || 0;
+
+  rangeEl.addEventListener('input', () => {
+    inputEl.value = fmt(rangeEl.value);
+    onChange && onChange();
+  });
+
+  inputEl.addEventListener('input', () => {
+    const v = parseFloat(inputEl.value);
+    if (!isNaN(v)) {
+      const lo = min(), hi = max();
+      rangeEl.value = clamp(v, lo, hi);
+      updateEstimate();
+    }
+  });
+
+  const commit = () => {
+    let v = parseFloat(inputEl.value);
+    if (isNaN(v)) v = parseFloat(rangeEl.value);
+    const lo = min(), hi = max();
+    v = clamp(v, lo, hi);
+    if (decimals === 0) v = Math.round(v);
+    else v = Number(v.toFixed(decimals));
+    inputEl.value = fmt(v);
+    rangeEl.value = v;
+    onChange && onChange();
+  };
+
+  inputEl.addEventListener('blur', commit);
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commit();
+      inputEl.blur();
+    }
+  });
+
+  inputEl.addEventListener('focus', () => {
+    setTimeout(() => {
+      try { inputEl.setSelectionRange(0, inputEl.value.length); } catch (e) {}
+    }, 0);
+  });
+}
+
+bindPair(startEl, startVal, 1, () => {
+  clampTiming(); updateLabels(); updateModeHint(); updateEstimate();
+});
+bindPair(durEl, durVal, 1, () => {
+  clampTiming(); updateLabels(); updateModeHint(); updateEstimate();
+});
+bindPair(fpsEl, fpsVal, 0, () => { updateLabels(); updateEstimate(); });
+bindPair(widthEl, widthVal, 0, () => { updateLabels(); updateEstimate(); });
+bindPair(colorsEl, colorsVal, 0, () => { updateLabels(); updateEstimate(); });
+
+modeSelectEl.addEventListener('change', () => {
+  updateModeHint();
+  updateEstimate();
+});
 
 /* ---------- 文件选择 / 拖拽 ---------- */
 dropzone.addEventListener('click', () => fileInput.click());
@@ -780,11 +1119,11 @@ async function warmupVideo(video, fps, total) {
 }
 
 /* =========================================================
-   黑边检测
+   黑边检测 / 录制
    ========================================================= */
-const LUM_THRESHOLD = 24;    // 亮度低于这个值视为黑边
-const DARK_RATIO    = 0.98;  // 一行/列中 98% 的像素够暗才算黑边
-const MAX_SCAN      = 0.42;  // 每边最多扫描 42%
+const LUM_THRESHOLD = 24;
+const DARK_RATIO    = 0.98;
+const MAX_SCAN      = 0.42;
 
 function isRowDark(data, y, w, threshold) {
   let dark = 0;
@@ -872,7 +1211,6 @@ async function detectBorders(video) {
 
   if (!results.length) throw new Error('无法采样视频帧');
 
-  // 合并取最保守
   let top = 0, bottom = sampleH - 1, left = 0, right = sampleW - 1;
   for (const r of results) {
     top = Math.max(top, r.top);
@@ -896,9 +1234,6 @@ async function detectBorders(video) {
   return crop;
 }
 
-/* =========================================================
-   录制无黑边副本
-   ========================================================= */
 function pickMimeType() {
   const candidates = [
     'video/webm;codecs=vp9',
@@ -938,10 +1273,9 @@ async function recordCroppedVideo(video, crop) {
 
   const stopped = new Promise((resolve, reject) => {
     recorder.onstop = resolve;
-    recorder.onerror = (e) => reject(new Error('录制出错'));
+    recorder.onerror = () => reject(new Error('录制出错'));
   });
 
-  // 回到开头
   await new Promise((resolve) => {
     let done = false;
     const fin = () => { if (!done) { done = true; video.removeEventListener('seeked', fin); resolve(); } };
@@ -1005,9 +1339,6 @@ async function recordCroppedVideo(video, crop) {
   return new Blob(chunks, { type: mimeType });
 }
 
-/* =========================================================
-   黑边 UI 逻辑
-   ========================================================= */
 detectBtn.addEventListener('click', async () => {
   if (!currentFile || cropBusy) return;
   detectBtn.disabled = true;
@@ -1108,137 +1439,8 @@ cropUse.addEventListener('click', () => {
 });
 
 /* =========================================================
-   GIF 生成
+   GIF 生成（抓帧在主线程，编码在 Worker）
    ========================================================= */
-async function generateByPlayback(p) {
-  const { video, ctx, outW, outH, start, dur, fps, colorCount, total, delays, repeat, enc, quantize, applyPalette, stats } = p;
-
-  video.pause();
-  await new Promise((resolve) => {
-    let done = false;
-    const fin = () => { if (!done) { done = true; video.removeEventListener('seeked', fin); resolve(); } };
-    video.addEventListener('seeked', fin);
-    try { video.currentTime = Math.max(0, start); } catch (e) { fin(); }
-    setTimeout(fin, 800);
-  });
-
-  const actualStart = video.currentTime;
-  if (actualStart > start + Math.max(0.1, 2 / fps)) stats.startDrift = actualStart - start;
-
-  video.playbackRate = 1;
-  video.controls = false;
-
-  const end = Number.isFinite(video.duration)
-    ? Math.min(start + dur, video.duration)
-    : start + dur;
-
-  return new Promise((resolve, reject) => {
-    let idx = 0;
-    let settled = false;
-    let rvfcId = null;
-    let timer = null;
-    let lastPalette = null;
-    let lastIndex = null;
-
-    const cleanup = () => {
-      video.removeEventListener('ended', onEnded);
-      if (rvfcId != null && typeof video.cancelVideoFrameCallback === 'function') {
-        try { video.cancelVideoFrameCallback(rvfcId); } catch (e) {}
-      }
-      if (timer) { clearTimeout(timer); timer = null; }
-      video.controls = true;
-      video.pause();
-    };
-
-    const finish = () => {
-      if (settled) return;
-      if (cancelRequested) {
-        settled = true; cleanup(); reject(new Error('CANCELLED')); return;
-      }
-      settled = true;
-      if (lastIndex == null) {
-        cleanup();
-        reject(new Error('未能采集到任何帧，视频可能无法正常播放'));
-        return;
-      }
-      while (idx < total) {
-        enc.writeFrame(lastIndex, outW, outH, { palette: lastPalette, delay: delays[idx] * 10, repeat });
-        idx++;
-      }
-      cleanup();
-      resolve();
-    };
-
-    const fail = (err) => {
-      if (settled) return;
-      settled = true; cleanup(); reject(err);
-    };
-
-    const onEnded = () => finish();
-
-    const onFrame = (now, metadata) => {
-      if (settled) return;
-      if (cancelRequested) { fail(new Error('CANCELLED')); return; }
-      if (video.error) { fail(new Error('视频解码出错：' + (video.error.message || video.error.code))); return; }
-
-      const t = (metadata && typeof metadata.mediaTime === 'number')
-        ? metadata.mediaTime
-        : video.currentTime;
-
-      let written = 0;
-      while (idx < total && (start + idx / fps) <= t + 0.001) {
-        ctx.drawImage(video, 0, 0, outW, outH);
-        const frame = ctx.getImageData(0, 0, outW, outH);
-        const palette = quantize(frame.data, colorCount, { format: 'rgb565' });
-        const index = applyPalette(frame.data, palette, 'rgb565');
-        enc.writeFrame(index, outW, outH, { palette, delay: delays[idx] * 10, repeat });
-        lastPalette = palette;
-        lastIndex = index;
-        idx++;
-        written++;
-        setProgress(0.03 + 0.9 * (idx / total), `正在实时采集第 ${idx} / ${total} 帧…`);
-      }
-      if (written > 1) stats.catchUp += written - 1;
-
-      if (idx >= total || t >= end) { finish(); return; }
-      rvfcId = video.requestVideoFrameCallback(onFrame);
-    };
-
-    video.addEventListener('ended', onEnded);
-    timer = setTimeout(() => finish(), Math.max(3000, (dur + 3) * 1000));
-    rvfcId = video.requestVideoFrameCallback(onFrame);
-
-    video.play().catch(() => {
-      fail(new Error('浏览器阻止了视频播放，请先点击预览视频再生成'));
-    });
-  });
-}
-
-async function generateBySeek(p) {
-  const { video, ctx, outW, outH, start, fps, colorCount, total, delays, repeat, enc, quantize, applyPalette, stats } = p;
-
-  await warmupVideo(video, fps, total);
-  if (cancelRequested) throw new Error('CANCELLED');
-
-  for (let i = 0; i < total; i++) {
-    if (cancelRequested) throw new Error('CANCELLED');
-    if (video.error) throw new Error('视频解码出错：' + (video.error.message || video.error.code));
-
-    const t = start + i / fps;
-    const ok = await seekTo(video, t, fps);
-    if (!ok) stats.failedSeeks++;
-
-    ctx.drawImage(video, 0, 0, outW, outH);
-    const frame = ctx.getImageData(0, 0, outW, outH);
-    const palette = quantize(frame.data, colorCount, { format: 'rgb565' });
-    const index = applyPalette(frame.data, palette, 'rgb565');
-    enc.writeFrame(index, outW, outH, { palette, delay: delays[i] * 10, repeat });
-
-    setProgress(0.05 + 0.93 * (i + 1) / total, `正在编码第 ${i + 1} / ${total} 帧…`);
-    await new Promise(r => setTimeout(r, 0));
-  }
-}
-
 function setProgress(ratio, text) {
   progressBar.style.width = Math.round(clamp(ratio, 0, 1) * 100) + '%';
   if (text) progressText.textContent = text;
@@ -1251,7 +1453,8 @@ function setUIBusy(on) {
   cancelBtn.classList.toggle('hidden', !on);
   cancelBtn.disabled = false;
   progressWrap.classList.toggle('hidden', !on);
-  [startEl, durEl, fpsEl, widthEl, colorsEl, loopEl].forEach(el => { el.disabled = on; });
+  [startEl, durEl, fpsEl, widthEl, colorsEl, loopEl,
+   startVal, durVal, fpsVal, widthVal, colorsVal, modeSelectEl].forEach(el => { el.disabled = on; });
   if (on) setProgress(0, '准备中…');
   else updateEstimate();
 }
@@ -1286,6 +1489,134 @@ function showResult(blob, w, h, frames, durationSec, modeLabel, notices) {
   setTimeout(() => resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
 
+/* 实时采样：rVFC 驱动，抓帧后丢给 Worker，不阻塞播放 */
+async function generateByPlayback(p) {
+  const { video, ctx, outW, outH, start, dur, fps, total, stats, sendFrame } = p;
+
+  video.pause();
+  await new Promise((resolve) => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; video.removeEventListener('seeked', fin); resolve(); } };
+    video.addEventListener('seeked', fin);
+    try { video.currentTime = Math.max(0, start); } catch (e) { fin(); }
+    setTimeout(fin, 800);
+  });
+
+  const actualStart = video.currentTime;
+  if (actualStart > start + Math.max(0.1, 2 / fps)) stats.startDrift = actualStart - start;
+
+  video.playbackRate = 1;
+  video.controls = false;
+
+  const end = Number.isFinite(video.duration)
+    ? Math.min(start + dur, video.duration)
+    : start + dur;
+
+  return new Promise((resolve, reject) => {
+    let idx = 0;
+    let settled = false;
+    let rvfcId = null;
+    let timer = null;
+    let lastFrame = null;
+    let lastIndex = -1;
+
+    const cleanup = () => {
+      video.removeEventListener('ended', onEnded);
+      if (rvfcId != null && typeof video.cancelVideoFrameCallback === 'function') {
+        try { video.cancelVideoFrameCallback(rvfcId); } catch (e) {}
+      }
+      if (timer) { clearTimeout(timer); timer = null; }
+      video.controls = true;
+      video.pause();
+    };
+
+    const finish = () => {
+      if (settled) return;
+      if (cancelRequested) {
+        settled = true; cleanup(); reject(new Error('CANCELLED')); return;
+      }
+      settled = true;
+      if (lastIndex < 0) {
+        cleanup();
+        reject(new Error('未能采集到任何帧，视频可能无法正常播放'));
+        return;
+      }
+      // 视频短于截取时长时，用最后一帧补齐
+      while (idx < total) {
+        sendFrame(lastFrame, idx, true);
+        idx++;
+      }
+      cleanup();
+      resolve();
+    };
+
+    const fail = (err) => {
+      if (settled) return;
+      settled = true; cleanup(); reject(err);
+    };
+
+    const onEnded = () => finish();
+
+    const onFrame = (now, metadata) => {
+      if (settled) return;
+      if (cancelRequested) { fail(new Error('CANCELLED')); return; }
+      if (video.error) { fail(new Error('视频解码出错：' + (video.error.message || video.error.code))); return; }
+
+      const t = (metadata && typeof metadata.mediaTime === 'number')
+        ? metadata.mediaTime
+        : video.currentTime;
+
+      let written = 0;
+      while (idx < total && (start + idx / fps) <= t + 0.001) {
+        ctx.drawImage(video, 0, 0, outW, outH);
+        const frame = ctx.getImageData(0, 0, outW, outH);
+        // 保存一份用于后续补齐（不能 transfer，需拷贝）
+        lastFrame = new Uint8ClampedArray(frame.data);
+        lastIndex = idx;
+        sendFrame(frame.data, idx, false);
+        idx++;
+        written++;
+      }
+      if (written > 1) stats.catchUp += written - 1;
+
+      if (idx >= total || t >= end) { finish(); return; }
+      rvfcId = video.requestVideoFrameCallback(onFrame);
+    };
+
+    video.addEventListener('ended', onEnded);
+    timer = setTimeout(() => finish(), Math.max(3000, (dur + 3) * 1000));
+    rvfcId = video.requestVideoFrameCallback(onFrame);
+
+    video.play().catch(() => {
+      fail(new Error('浏览器阻止了视频播放，请先点击预览视频再生成'));
+    });
+  });
+}
+
+/* 快速跳帧：逐帧 seek，每帧等 Worker 编码完再继续，内存可控 */
+async function generateBySeek(p) {
+  const { video, ctx, outW, outH, start, fps, total, stats, sendFrameAndWait } = p;
+
+  await warmupVideo(video, fps, total);
+  if (cancelRequested) throw new Error('CANCELLED');
+
+  for (let i = 0; i < total; i++) {
+    if (cancelRequested) throw new Error('CANCELLED');
+    if (video.error) throw new Error('视频解码出错：' + (video.error.message || video.error.code));
+
+    const t = start + i / fps;
+    const ok = await seekTo(video, t, fps);
+    if (!ok) stats.failedSeeks++;
+
+    ctx.drawImage(video, 0, 0, outW, outH);
+    const frame = ctx.getImageData(0, 0, outW, outH);
+    await sendFrameAndWait(frame.data, i);
+
+    setProgress(0.05 + 0.9 * (i + 1) / total, `正在编码第 ${i + 1} / ${total} 帧…`);
+    await new Promise(r => setTimeout(r, 0));
+  }
+}
+
 async function generate() {
   if (busy || !currentFile || !videoMeta.duration) return;
   if (cropBusy) { toast('正在生成无黑边副本，请稍候'); return; }
@@ -1293,14 +1624,14 @@ async function generate() {
   cancelRequested = false;
   setUIBusy(true);
   cleanupResult();
+  disposeWorker();
 
   const stats = { catchUp: 0, failedSeeks: 0, startDrift: 0 };
+  let cancelReject = null;
+  const cancelSignal = new Promise((_, reject) => { cancelReject = reject; });
+  activeCancelReject = cancelReject;
 
   try {
-    setProgress(0.01, '正在加载编码库…');
-    const lib = await loadGifLib();
-    const { GIFEncoder, quantize, applyPalette } = lib;
-
     const fps        = parseInt(fpsEl.value, 10);
     const outW       = parseInt(widthEl.value, 10);
     const outH       = Math.max(2, Math.round(outW * videoMeta.h / videoMeta.w));
@@ -1311,8 +1642,14 @@ async function generate() {
     const repeat     = loopEl.checked ? 0 : -1;
     const delays     = buildDelays(total, fps);
 
-    const strat = chooseStrategy({ dur });
-    const usePlayback = strat.mode === 'playback';
+    // 决定模式
+    const modeChoice = modeSelectEl.value;
+    let usePlayback;
+    if (modeChoice === 'auto') {
+      usePlayback = chooseStrategy({ dur }).mode === 'playback';
+    } else {
+      usePlayback = modeChoice === 'playback';
+    }
 
     videoEl.pause();
 
@@ -1321,11 +1658,57 @@ async function generate() {
     canvas.height = outH;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    const enc = GIFEncoder();
+    // 创建 Worker
+    setProgress(0.01, '正在准备编码器…');
+    gifWorker = createGifWorker();
+
+    let encodedCount = 0;
+    const pendingResolvers = [];
+
+    const donePromise = new Promise((resolve, reject) => {
+      const onMessage = (e) => {
+        const msg = e.data;
+        if (msg.type === 'frame-done') {
+          encodedCount++;
+          setProgress(0.03 + 0.9 * (encodedCount / total), `正在编码第 ${encodedCount} / ${total} 帧…`);
+          if (pendingResolvers.length) pendingResolvers.shift()();
+        } else if (msg.type === 'done') {
+          gifWorker.removeEventListener('message', onMessage);
+          resolve(new Uint8Array(msg.bytes));
+        } else if (msg.type === 'error') {
+          gifWorker.removeEventListener('message', onMessage);
+          reject(new Error(msg.message));
+        }
+      };
+      gifWorker.addEventListener('message', onMessage);
+    });
+
+    const libUrls = [
+      new URL('./lib/gifenc.esm.js', location.href).href,
+      'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm',
+      'https://esm.sh/gifenc@1.0.3',
+      'https://unpkg.com/gifenc@1.0.3/dist/gifenc.esm.js'
+    ];
+
+    gifWorker.postMessage({
+      type: 'init', libUrls, total, outW, outH, colorCount, delays, repeat
+    });
+
+    const sendFrame = (data, index, copy) => {
+      const arr = copy ? new Uint8ClampedArray(data) : data;
+      gifWorker.postMessage({ type: 'frame', data: arr, index }, copy ? [arr.buffer] : [arr.buffer]);
+    };
+
+    const sendFrameAndWait = (data, index) => {
+      return new Promise((resolve) => {
+        pendingResolvers.push(resolve);
+        gifWorker.postMessage({ type: 'frame', data, index }, [data.buffer]);
+      });
+    };
+
     const params = {
-      video: videoEl, ctx, outW, outH,
-      start, dur, fps, colorCount, total, delays, repeat,
-      enc, quantize, applyPalette, stats
+      video: videoEl, ctx, outW, outH, start, dur, fps,
+      total, stats, sendFrame, sendFrameAndWait
     };
 
     if (usePlayback) await generateByPlayback(params);
@@ -1333,11 +1716,13 @@ async function generate() {
 
     if (cancelRequested) throw new Error('CANCELLED');
 
-    setProgress(0.97, '正在打包 GIF…');
-    enc.finish();
-    const bytes = enc.bytes();
-    const blob = new Blob([bytes], { type: 'image/gif' });
+    setProgress(0.95, '正在打包 GIF…');
+    gifWorker.postMessage({ type: 'finish' });
 
+    const bytes = await Promise.race([donePromise, cancelSignal]);
+    if (cancelRequested) throw new Error('CANCELLED');
+
+    const gifBlob = new Blob([bytes], { type: 'image/gif' });
     const actualSec = delays.reduce((a, b) => a + b, 0) / 100;
     const modeLabel = usePlayback ? '实时采样' : '快速跳帧';
 
@@ -1357,8 +1742,8 @@ async function generate() {
       }
     }
 
-    showResult(blob, outW, outH, total, actualSec, modeLabel, notices);
-    setProgress(1, `完成！共 ${total} 帧，${actualSec.toFixed(2)}s，${formatBytes(blob.size)}`);
+    showResult(gifBlob, outW, outH, total, actualSec, modeLabel, notices);
+    setProgress(1, `完成！共 ${total} 帧，${actualSec.toFixed(2)}s，${formatBytes(gifBlob.size)}`);
     if (notices.length) toast('生成完成，但有质量提示');
 
   } catch (err) {
@@ -1370,6 +1755,8 @@ async function generate() {
       toast('生成失败，请重试');
     }
   } finally {
+    activeCancelReject = null;
+    disposeWorker();
     setUIBusy(false);
     try {
       videoEl.controls = true;
@@ -1384,21 +1771,19 @@ cancelBtn.addEventListener('click', () => {
   cancelRequested = true;
   cancelBtn.disabled = true;
   progressText.textContent = '正在取消…';
+  if (activeCancelReject) activeCancelReject(new Error('CANCELLED'));
+  disposeWorker();
 });
 
 updateLabels();
+updateModeHint();
 updateEstimate();
 </script>
+
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then((reg) => {
-          console.log('[PWA] Service Worker 已注册，作用域：', reg.scope);
-        })
-        .catch((err) => {
-          console.warn('[PWA] Service Worker 注册失败：', err);
-        });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 </script>
